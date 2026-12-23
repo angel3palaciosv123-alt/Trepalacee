@@ -25,6 +25,7 @@ var CLAVE_SESION="ptarSes";
      STAR = Sistemas de tratamiento de agua residual   (js/modulos/star/)
      STAP = Sistemas de tratamiento de agua potable    (js/modulos/stap/)
      IHS  = Redes e instalaciones hidrosanitarias      (js/modulos/ihs/)
+     RSU  = Caracterización y proyección de residuos   (js/modulos/rsu/)
      RS   = Diseño de relleno sanitario                (js/modulos/rs/)
    PARA EDITAR A MANO:
      estado : texto de la etiqueta en la pantalla principal
@@ -45,12 +46,17 @@ var TIPOS=[
   imagen:"img/proyectos/STAR.jpg",clave:"ptarProyecto",
   desc:"Diseña el tratamiento de las aguas residuales domésticas, desde el pretratamiento hasta la desinfección, para entregar un vertimiento que cumpla la Resolución 0631 de 2015, siguiendo la Resolución 0330 de 2017 (RAS) y el Título E.",
   resumen:"Diseña el tratamiento de las aguas residuales domésticas para entregar un vertimiento que cumpla la Resolución 0631 de 2015, según la Resolución 0330 de 2017 (RAS)."},
- {id:"IHS",carpeta:"ihs",estado:"PRÓXIMAMENTE",
+ {id:"IHS",carpeta:"ihs",estado:"EN CONSTRUCCIÓN",
   titulo:"Redes e instalaciones hidrosanitarias",corto:"Redes hidrosanitarias",sub:"Instalaciones y redes",sigla:"IHS",icono:"tipoIHS",
   imagen:"img/proyectos/IHS.jpg",clave:"trepalace_IHS",
   desc:"Diseña las redes de agua fría y caliente, desagües, ventilación y aguas lluvias de las edificaciones según la NTC 1500 (Código Colombiano de Instalaciones Hidráulicas y Sanitarias), y las redes externas de acueducto y alcantarillado según el RAS.",
   resumen:"Diseña las redes hidrosanitarias de las edificaciones según la NTC 1500 y las redes externas de acueducto y alcantarillado según el RAS."},
- {id:"RS",carpeta:"rs",estado:"PRÓXIMAMENTE",
+ {id:"RSU",carpeta:"rsu",estado:"DISPONIBLE",
+  titulo:"Caracterización y proyección de residuos sólidos",corto:"Residuos sólidos",sub:"Caracterización y proyección",sigla:"RSU",icono:"tipoRSU",
+  imagen:"img/proyectos/RSU.jpg",clave:"trepalace_RSU",
+  desc:"Caracteriza los residuos sólidos de una población a partir de un muestreo en campo (tamaño de muestra, composición física, humedad y clasificación) y proyecta su generación año a año con la producción per cápita, conforme al RAS Título F (Resolución 0330 de 2017).",
+  resumen:"Caracteriza los residuos sólidos de una población y proyecta su generación año a año, conforme al RAS Título F (Resolución 0330 de 2017)."},
+ {id:"RS",carpeta:"rs",estado:"DISPONIBLE",
   titulo:"Diseño de relleno sanitario",corto:"Relleno sanitario",sub:"Diseño de rellenos",sigla:"RS",icono:"tipoRS",
   imagen:"img/proyectos/RS.jpg",clave:"trepalace_RS",
   desc:"Diseña la disposición final de residuos sólidos con la tecnología de relleno sanitario: generación de residuos, celdas, cobertura, lixiviados, gases y vida útil, de acuerdo con el Decreto 1077 de 2015 (que compila el Decreto 838 de 2005) y la Resolución 0938 de 2019.",
@@ -64,6 +70,8 @@ var CLAVE_TIPO="trepalaceTipo", CLAVE_ULTIMO="trepalaceUltimo";
    Un grupo solo aparece si el tipo de proyecto abierto tiene módulos en él. */
 var GRUPOS=[
   {id:"proyecto",       menu:"Mi Proyecto",            inicio:"Mi proyecto"},
+  {id:"residuos",       menu:"Residuos sólidos",       inicio:"Residuos sólidos"},
+  {id:"aguafria",       menu:"Agua potable (fría)",    inicio:"Agua potable (agua fría)"},
   {id:"hidraulico",     menu:"Diseño Hidráulico",      inicio:"Diseño hidráulico"},
   {id:"tratamiento",    menu:"Tratamiento",            inicio:"Tratamiento"},
   {id:"internas",       menu:"Instalaciones internas", inicio:"Instalaciones internas"},
@@ -103,6 +111,7 @@ var ICONS={
  tipoSTAP:'<path d="M12 3s6.5 6.8 6.5 11.3A6.5 6.5 0 0 1 5.5 14.3C5.5 9.8 12 3 12 3z"/><path d="M9.3 14.6a2.8 2.8 0 0 0 2.7 2.7"/>',
  tipoSTAR:'<path d="M3 9c2.5-2 4.5-2 7 0s4.5 2 7 0 3-1.5 4-1"/><path d="M3 15c2.5-2 4.5-2 7 0s4.5 2 7 0 3-1.5 4-1"/>',
  tipoIHS:'<path d="M2 12h5M17 12h5"/><rect x="7" y="8" width="10" height="8" rx="1.5"/><path d="M12 8V4M9.5 4h5"/>',
+ tipoRSU:'<path d="M7.5 6.5 10 2.5l2.5 4"/><path d="M4.2 14.5 2 18.7h5"/><path d="M19.8 14.5 22 18.7h-5"/><path d="M10 2.5 6 9.3M14 2.5l4 6.8M7 18.7h10"/>',
  tipoRS:'<path d="M2 19 8.5 9l4 6 3-4L22 19z"/><path d="M2 19h20"/>',
  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.700 1.9 6.500 5.500"/><path d="M16 4.800a3.400 3.400 0 0 1 0 6.400M18 14.800c1.800.8 3 2.600 3.500 5.200"/>'};
 

@@ -178,18 +178,36 @@ function rsSetLista(lista,i,k,el,num){
   guardarPro();actualizarEstados();}
 function rsAgregarFila(lista,fila){PRO[lista]=PRO[lista]||[];PRO[lista].push(fila);guardarPro();autoEjecutar();}
 
-/* Eliminar filas: ventana con la lista de filas para marcar las que se borran */
-function rsEliminarFilas(lista,titulo,sub){
+/* Eliminar filas: ventana con la lista de filas para marcarlas una por una o todas a la vez.
+   Común a todos los tipos de proyecto (RS, RSU, IHS, STAP).
+   lista: clave de PRO · etq(fila,i): texto de cada fila (opcional; por defecto fila.n)
+   despues(n): función opcional que se ejecuta después de borrar (n = filas borradas). */
+var RS_DEL={};
+function rsEliminarFilas(lista,titulo,sub,etq,despues){
   var L=PRO[lista]||[];
   if(!L.length){abrirRevision(titulo,["La tabla no tiene filas para eliminar."]);return;}
-  var c='<div class="rs-del-lista" id="rs-del-lista">'+L.map(function(f,i){return '<label><input type="checkbox" value="'+i+'"><span><b>'+(i+1)+'.</b> '+esc(f.n||"Sin nombre")+'</span></label>';}).join("")+'</div>'+
-    '<button type="button" class="rs-del-btn" onclick="rsConfirmarEliminar(\''+lista+'\')">Eliminar seleccionados</button>';
-  uiRevision('adv','x',titulo,sub||'Marque las filas que desea eliminar de la tabla.',c);}
+  etq=etq||function(f){return f.n||"Sin nombre";};RS_DEL={lista:lista,despues:despues};
+  var c=(L.length>8?'<div class="rs-del-buscar"><input type="text" id="rs-del-q" placeholder="Buscar en la lista…" autocomplete="off" oninput="rsDelFiltrar(this.value)"></div>':'')+
+    '<div class="rs-del-lista" id="rs-del-lista" onchange="rsDelContar()">'+L.map(function(f,i){var tx=String(etq(f,i));
+      return '<label data-q="'+esc(((i+1)+" "+tx).toLowerCase())+'"><input type="checkbox" value="'+i+'"><span><b>'+(i+1)+'.</b> '+esc(tx)+'</span></label>';}).join("")+'</div>'+
+    '<div class="rs-del-pie"><label class="rs-del-todo"><input type="checkbox" id="rs-del-todo" onchange="rsDelTodo(this.checked)"> Seleccionar todo</label>'+
+    '<span class="rs-del-n" id="rs-del-n">0 seleccionados</span><span class="rs-esp"></span>'+
+    '<button type="button" class="btn-sec" onclick="cerrarRevision()">Cancelar</button>'+
+    '<button type="button" class="rs-del-btn" onclick="rsConfirmarEliminar(\''+lista+'\')">Eliminar seleccionados</button></div>';
+  uiRevision('adv rs-del-modal','x',titulo,sub||'Marque las filas que desea eliminar, una por una o con “Seleccionar todo”.',c);
+  var q=gid('rs-del-q');if(q)q.focus();}
+function rsDelVisibles(){return [].filter.call(document.querySelectorAll('#rs-del-lista label'),function(l){return l.style.display!=="none";});}
+function rsDelTodo(v){rsDelVisibles().forEach(function(l){l.querySelector('input').checked=v;});rsDelContar();}
+function rsDelFiltrar(q){q=String(q||"").toLowerCase().trim();[].forEach.call(document.querySelectorAll('#rs-del-lista label'),function(l){l.style.display=!q||l.getAttribute('data-q').indexOf(q)>=0?"":"none";});
+  var t=gid('rs-del-todo');if(t)t.checked=false;rsDelContar();}
+function rsDelContar(){var n=document.querySelectorAll('#rs-del-lista input:checked').length,el=gid('rs-del-n');if(el)el.textContent=n+(n===1?' seleccionado':' seleccionados');
+  var vis=rsDelVisibles(),t=gid('rs-del-todo');if(t)t.checked=vis.length>0&&vis.every(function(l){return l.querySelector('input').checked;});}
 function rsConfirmarEliminar(lista){
   var sel=[].map.call(document.querySelectorAll('#rs-del-lista input:checked'),function(x){return Number(x.value);});
   if(!sel.length){uiToast('No se seleccionó ninguna fila','adv');return;}
   PRO[lista]=(PRO[lista]||[]).filter(function(_,i){return sel.indexOf(i)<0;});
-  guardarPro();cerrarRevision();autoEjecutar();uiToast(sel.length+(sel.length===1?' fila eliminada':' filas eliminadas'));}
+  var f=RS_DEL.lista===lista?RS_DEL.despues:null;RS_DEL={};
+  guardarPro();cerrarRevision();if(typeof f==="function")f(sel.length);actualizarEstados();autoEjecutar();uiToast(sel.length+(sel.length===1?' fila eliminada':' filas eliminadas'));}
 
 /* ==========================================================
    6. RECALCULAR CON ADVERTENCIA

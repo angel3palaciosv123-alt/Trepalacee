@@ -20,7 +20,6 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 </script>
-
 </head>
 
 <body class="modo-hub">
@@ -205,13 +204,52 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 <!-- =======================================================
    3. STAP · SISTEMAS DE TRATAMIENTO DE AGUA POTABLE (js/modulos/stap/)
    ======================================================= -->
-<!-- Próximamente: datos, proyección, caudal, mezcla rápida, floculador, sedimentador, filtración, desinfección y almacenamiento -->
+<!-- Estilos de STAP, estado del tipo y registro de los planos PDF/DWG de sus unidades -->
+<script src="js/modulos/stap/comun/estilos_stap.js"></script>
+<!-- Datos preliminares (tablas del RAS + tablas de potabilización) -->
+<script src="js/modulos/stap/datos_preliminares/tablas.js"></script>
+<script src="js/modulos/stap/datos_preliminares/tablas_ptap.js"></script>
+<script src="js/modulos/stap/datos_preliminares/datos_preliminares.js"></script>
+<!-- Términos de referencia -->
+<script src="js/modulos/stap/terminos_referencia/rangos.js"></script>
+<script src="js/modulos/stap/terminos_referencia/tarjetas.js"></script>
+<script src="js/modulos/stap/terminos_referencia/terminos_referencia.js"></script>
+<!-- Proyección poblacional (mismo motor y pantalla que STAR; usa dane_datos.js de STAR) -->
+<script src="js/modulos/stap/proyeccion_poblacional/proyeccion_poblacional.js"></script>
+<!-- Caudal de diseño (Clase No. 1) -->
+<script src="js/modulos/stap/caudal/caudal.js"></script>
+<!-- Rejilla, aducción, desarenador y canaleta Parshall (Clases No. 2 a 5) -->
+<script src="js/modulos/stap/rejilla/rejilla_svg.js"></script>
+<script src="js/modulos/stap/rejilla/rejilla.js"></script>
+<script src="js/modulos/stap/rejilla/rejilla_plano.js"></script>
+<script src="js/modulos/stap/aduccion/aduccion_svg.js"></script>
+<script src="js/modulos/stap/aduccion/aduccion.js"></script>
+<script src="js/modulos/stap/aduccion/aduccion_plano.js"></script>
+<script src="js/modulos/stap/desarenador/desarenador_svg.js"></script>
+<script src="js/modulos/stap/desarenador/desarenador.js"></script>
+<script src="js/modulos/stap/desarenador/desarenador_plano.js"></script>
+<script src="js/modulos/stap/parshall/parshall_svg.js"></script>
+<script src="js/modulos/stap/parshall/parshall.js"></script>
+<script src="js/modulos/stap/parshall/parshall_plano.js"></script>
+<!-- Floculador hidráulico de tabiques (Clases No. 6 y 7) -->
+<script src="js/modulos/stap/floculador/tr_floculador.js"></script>
+<script src="js/modulos/stap/floculador/floculador_svg.js"></script>
+<script src="js/modulos/stap/floculador/floculador.js"></script>
+<script src="js/modulos/stap/floculador/floculador_plano.js"></script>
+<!-- Sedimentador de alta tasa (Clase No. 8) -->
+<script src="js/modulos/stap/sedimentador/tr_sedimentador.js"></script>
+<script src="js/modulos/stap/sedimentador/sedimentador_svg.js"></script>
+<script src="js/modulos/stap/sedimentador/sedimentador.js"></script>
+<script src="js/modulos/stap/sedimentador/sedimentador_plano.js"></script>
+<!-- Próximamente: filtración, desinfección y almacenamiento -->
 <script src="js/modulos/stap/proximos/proximos_STAP.js"></script>
 
 <!-- =======================================================
    4. IHS · REDES E INSTALACIONES HIDROSANITARIAS (js/modulos/ihs/)
    ======================================================= -->
-<!-- Próximamente: datos, aparatos, agua fría y caliente, desagües, aguas lluvias, acueducto y alcantarillados -->
+<!-- Ajustes visuales de la tabla de tramos (usa los componentes compartidos de rs/comun/, por eso los scripts de IHS van después de RS) -->
+<script src="js/modulos/ihs/comun/estilos_ihs.js"></script>
+<!-- Próximamente: tubería vertical, agua caliente, desagües, aguas lluvias, acueducto y alcantarillados -->
 <script src="js/modulos/ihs/proximos/proximos_IHS.js"></script>
 
 <!-- =======================================================
@@ -243,6 +281,60 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 <script src="js/modulos/rs/lixiviados/lixiviados.js"></script>
 <script src="js/modulos/rs/piscinas/piscinas.js"></script>
 <script src="js/modulos/rs/gases/gases.js"></script>
+
+<!-- =======================================================
+   6. RSU · CARACTERIZACIÓN Y PROYECCIÓN DE RESIDUOS SÓLIDOS (js/modulos/rsu/)
+   Usa los componentes compartidos de rs/comun/ (ui_rs.js y estilos_rs.js), por eso va después de RS.
+   ======================================================= -->
+<!-- Reglas visuales de la proyección poblacional y de la ficha -->
+<script src="js/modulos/rsu/comun/estilos_rsu.js"></script>
+<!-- Datos preliminares: tablas del RAS (A.3.1, F.1.1 a F.1.5 y niveles de confianza) -->
+<script src="js/modulos/rsu/datos_preliminares/tablas.js"></script>
+<script src="js/modulos/rsu/datos_preliminares/datos_preliminares.js"></script>
+<!-- Motor de cálculo (caracterización, PPC y proyección por residuo) y avisos propios -->
+<script src="js/modulos/rsu/comun/motor_rsu.js"></script>
+<script src="js/modulos/rsu/comun/ui_rsu.js"></script>
+<!-- Términos de referencia: rangos, tarjetas y ventana -->
+<script src="js/modulos/rsu/terminos_referencia/rangos.js"></script>
+<script src="js/modulos/rsu/terminos_referencia/tarjetas.js"></script>
+<script src="js/modulos/rsu/terminos_referencia/terminos_referencia.js"></script>
+<!-- Proyección poblacional (copia del módulo de STAR) -->
+<script src="js/modulos/rsu/proyeccion_poblacional/proyeccion_poblacional.js"></script>
+<!-- Ficha de caracterización, caracterización y PPC / proyección de residuos -->
+<script src="js/modulos/rsu/ficha/ficha.js"></script>
+<script src="js/modulos/rsu/caracterizacion/caracterizacion.js"></script>
+<script src="js/modulos/rsu/proyeccion_residuos/proyeccion_residuos.js"></script>
+
+<!-- =======================================================
+   7. IHS · AGUA POTABLE (AGUA FRÍA) DE LA EDIFICACIÓN (js/modulos/ihs/)
+   Usa los componentes compartidos de rs/comun/ (ui_rs.js y estilos_rs.js), por eso va después de RS.
+   ======================================================= -->
+<!-- Datos preliminares: aparatos, diámetros, simultaneidad, Hunter, coeficientes K, longitudes equivalentes, medidor y dotación -->
+<script src="js/modulos/ihs/datos_preliminares/tablas.js"></script>
+<script src="js/modulos/ihs/datos_preliminares/datos_preliminares.js"></script>
+<!-- Motor de cálculo de la red (caudales, diámetros, pérdidas y energía mínima) -->
+<script src="js/modulos/ihs/comun/motor_ihs.js"></script>
+<!-- Términos de referencia: rangos, tarjetas (incluye la validación del método) y ventana -->
+<script src="js/modulos/ihs/terminos_referencia/rangos.js"></script>
+<script src="js/modulos/ihs/terminos_referencia/tarjetas.js"></script>
+<script src="js/modulos/ihs/terminos_referencia/terminos_referencia.js"></script>
+<!-- Ventana de validación del método y avisos -->
+<script src="js/modulos/ihs/comun/ui_ihs.js"></script>
+<!-- Consumo, trazado y tramos, caudal y diámetros, pérdidas y energía mínima -->
+<script src="js/modulos/ihs/consumo/consumo.js"></script>
+<script src="js/modulos/ihs/tramos/tramos.js"></script>
+<script src="js/modulos/ihs/caudales/caudales.js"></script>
+<script src="js/modulos/ihs/perdidas/perdidas.js"></script>
+<script src="js/modulos/ihs/energia/energia.js"></script>
+<!-- Agua residual: red de desagües (réplica de la hoja de Santa Rosalía) -->
+<script src="js/modulos/ihs/residual/tablas_residual.js"></script>
+<script src="js/modulos/ihs/residual/motor_residual.js"></script>
+<script src="js/modulos/ihs/residual/comun_residual.js"></script>
+<script src="js/modulos/ihs/residual/unidades_descarga.js"></script>
+<script src="js/modulos/ihs/residual/nodos.js"></script>
+<script src="js/modulos/ihs/residual/tramos_red.js"></script>
+<script src="js/modulos/ihs/residual/hidraulica.js"></script>
+<script src="js/modulos/ihs/residual/red_planos.js"></script>
 
 <!-- Módulo nuevo: agrega aquí sus <script>, dentro del bloque de su tipo de proyecto. -->
 

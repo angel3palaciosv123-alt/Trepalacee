@@ -21,7 +21,7 @@
      proximamente  true => se muestra como "PRÓXIMAMENTE" (sin cálculo)
      estadoExtra   opcional {guardar,cargar} para estado que no vive en PRO
      api           opcional: funciones que el módulo ofrece a otros (consulta con moduloApi(id))
-     tipo          opcional: "STAR", "STAP", "IHS" o "RS". Si falta, se toma del sufijo del id.
+     tipo          opcional: "STAR", "STAP", "IHS", "RSU" o "RS". Si falta, se toma del sufijo del id.
    ========================================================== */
 var MODULOS = window.MODULOS || [];
 window.MODULOS = MODULOS;

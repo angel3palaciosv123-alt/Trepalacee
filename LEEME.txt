@@ -7,16 +7,17 @@ ABRIR
    Trepalace.html debe quedar junto a la carpeta img/ (logos y fotos de los proyectos).
 
 FLUJO DE LA PLATAFORMA
-Inicio de sesión -> pantalla principal con los 4 tipos de proyecto -> Entrar a un tipo.
+Inicio de sesión -> pantalla principal con los 5 tipos de proyecto -> Entrar a un tipo.
 Dentro de un tipo, el riel de la izquierda permite cambiar de tipo o volver a "Todos los proyectos".
 Cada tipo guarda su proyecto por separado en el navegador y en su propio archivo .json.
 El proyecto de agua residual conserva la clave original ("ptarProyecto"): lo ya guardado sigue ahí.
 
 TIPOS DE PROYECTO Y SUFIJOS
   STAR  Sistemas de tratamiento de agua residual   js/modulos/star/   (módulos en uso)
-  STAP  Sistemas de tratamiento de agua potable    js/modulos/stap/   (próximamente)
-  IHS   Redes e instalaciones hidrosanitarias      js/modulos/ihs/    (próximamente)
-  RS    Diseño de relleno sanitario                js/modulos/rs/     (próximamente)
+  STAP  Sistemas de tratamiento de agua potable    js/modulos/stap/   (en uso hasta sedimentador; ver js/modulos/stap/LEEME_STAP.txt)
+  IHS   Redes e instalaciones hidrosanitarias      js/modulos/ihs/    (agua potable y agua residual en uso; ver LEEME_IHS.txt)
+  RSU   Caracterización y proyección de residuos   js/modulos/rsu/    (módulos en uso)
+  RS    Diseño de relleno sanitario                js/modulos/rs/     (módulos en uso)
 Todo nombre global de un módulo (funciones, variables y el id del módulo) termina en el sufijo de
 su tipo: calcularCaudal_STAR(), DP_STAR, TR_STAR, id "caudal_STAR". Así, cuando hagas el caudal
 de agua potable, se llamará calcularCaudal_STAP() y no chocará con el de agua residual.
@@ -26,9 +27,9 @@ antiguos se sigan cargando.
 ESTRUCTURA
 css/estilos.css           estilos (al final: capa de tipos de proyecto, riel, pantalla principal y login verde)
 img/                      logos
-img/proyectos/            foto del banner de cada tipo: STAR.jpg, STAP.jpg, IHS.jpg, RS.jpg
+img/proyectos/            foto del banner de cada tipo: STAR.jpg, STAP.jpg, IHS.jpg, RSU.jpg, RS.jpg
                           Para cambiar una foto, reemplaza el archivo con el mismo nombre (formato .jpg,
-                          horizontal, unos 1200 x 700 px). STAP, IHS y RS traen una imagen provisional.
+                          horizontal, unos 1200 x 700 px). STAP, IHS, RSU y RS traen una imagen provisional (RSU usa la de RS).
 js/nucleo/                funciones generales (sin datos ni reglas de módulos), en 4 carpetas:
   base/                     configuración y funciones de uso general
     configuracion.js          usuarios, TIPOS de proyecto (estado, descripción, imagen), grupos del menú, iconos
@@ -54,7 +55,13 @@ js/nucleo/                funciones generales (sin datos ni reglas de módulos),
     exportar.js               botones PDF/DWG y ventana de datos de construcción
 js/modulos/star/          datos_preliminares, terminos_referencia, proyeccion_poblacional, caudal,
                           rejilla, aduccion, desarenador, parshall, proximos (Módulo 7 y 8)
-js/modulos/stap|ihs|rs/   proximos/proximos_<TIPO>.js  (módulos "PRÓXIMAMENTE" de cada tipo)
+js/modulos/rs/            relleno sanitario (ver js/modulos/rs/LEEME_RS.txt). Su carpeta comun/ (ui_rs.js y
+                          estilos_rs.js) tiene los componentes compartidos que también usan RSU e IHS: tarjetas
+                          resumen, tablas con filtros y CSV, gráficos, campos sin flechas y tablas editables.
+js/modulos/rsu/           caracterización y proyección de residuos sólidos (ver js/modulos/rsu/LEEME_RSU.txt)
+js/modulos/ihs/           agua potable (agua fría) de edificaciones (ver js/modulos/ihs/LEEME_IHS.txt) y
+                          proximos/proximos_IHS.js con los módulos aún "PRÓXIMAMENTE"
+js/modulos/stap/          proximos/proximos_STAP.js  (módulos "PRÓXIMAMENTE")
 js/modulos/plantilla/     molde para módulos nuevos (instrucciones en el encabezado)
 
 CAMBIAR TEXTOS DE LA PANTALLA PRINCIPAL
@@ -65,7 +72,7 @@ En js/nucleo/base/configuracion.js, dentro de TIPOS, cada proyecto tiene:
 
 AGREGAR UN MÓDULO
 1. Copia js/modulos/plantilla/ dentro de la carpeta del tipo (p. ej. js/modulos/stap/floculador/).
-2. Reemplaza _TIPO por el sufijo del tipo (_STAP, _IHS, _RS o _STAR).
+2. Reemplaza _TIPO por el sufijo del tipo (_STAP, _IHS, _RSU, _RS o _STAR).
 3. Agrega sus <script> en index.html dentro del bloque de ese tipo.
 4. Borra su marcador en js/modulos/<tipo>/proximos/proximos_<TIPO>.js.
 
@@ -188,6 +195,47 @@ VERSIÓN 17 — Dibujos a toda la hoja, sin tablas
   1:500, 1:750 y 1:1000 (lista ESCALAS_STAR en js/nucleo/planos/plano_comun.js).
 - Parshall: los dos cortes de cada hoja (PAR-03 y PAR-04) van uno al lado del otro, a la misma escala y con la base
   alineada.
+
+==========================================================
+VERSIÓN 8 (Trepalace V8) — Residuos sólidos (RSU) y agua potable de edificaciones (IHS)
+==========================================================
+- Nuevo tipo de proyecto RSU "Caracterización y proyección de residuos sólidos" (va antes del relleno sanitario):
+  datos preliminares, términos de referencia, proyección poblacional (copia de la de STAR), ficha de
+  caracterización, caracterización y PPC / proyección de residuos. Detalle en js/modulos/rsu/LEEME_RSU.txt.
+- IHS: módulos de agua potable (agua fría) de la edificación: datos preliminares, términos de referencia con la
+  validación del método (simultaneidad o Hunter; coeficiente K o longitud equivalente), consumo y caudal máximo
+  posible, trazado y tramos, caudal máximo probable y diámetros, pérdidas de energía y energía mínima con ruta
+  crítica. Detalle en js/modulos/ihs/LEEME_IHS.txt.
+- configuracion.js: tipo RSU, grupos de menú "Residuos sólidos" y "Agua potable (agua fría)", IHS "EN CONSTRUCCIÓN",
+  RS "DISPONIBLE", usuario 1 (clave 1) y resumen de cada tipo para el banner de inicio.
+- index.html: bloques 6 (RSU) y 7 (IHS) después de RS, porque usan los componentes de rs/comun/.
+- Se quitó js/modulos/rs/proximos/ (ya no se usaba) y se agregó LEEME_RS.txt.
+- Inicio de sesión: la tarjeta solo tiembla con contraseña incorrecta; al entrar, el botón muestra un chulito.
+
+
+==========================================================
+VERSIÓN 9 — Agua potable (STAP) hasta sedimentador y agua residual en IHS
+==========================================================
+- STAP disponible: datos preliminares, términos de referencia, proyección poblacional (idéntica a la de STAR),
+  caudal de diseño (Clase No. 1), rejilla, aducción, desarenador, canaleta Parshall, floculador hidráulico de
+  tabiques (flujo horizontal o vertical, secciones con lápiz) y sedimentador de alta tasa, con planos PDF/DWG.
+- IHS: nuevo grupo "Agua residual (desagües)": unidades de descarga, nodos, tramos, cálculo hidráulico y planta,
+  perfil y cantidades (réplica verificada de la hoja de Santa Rosalía). Ejemplo: Proyecto_IHS_Santa_Rosalia_desagues.json
+  (Cargar proyecto dentro de Redes hidrosanitarias).
+- Residuos sólidos (RSU) y relleno sanitario (RS) sin cambios.
+
+VERSIÓN 9.1 — Claridad, eliminación por selección y exportación CSV
+==========================================================
+- Ventana común para eliminar filas en TODOS los tipos (rsEliminarFilas en rs/comun/ui_rs.js): casilla por fila,
+  buscador (listas de más de 8 filas), "Seleccionar todo" abajo a la izquierda, contador y botón "Eliminar
+  seleccionados". La usan RS, RSU, IHS (tramos de agua fría —se definió ihsEliminarTramos, que faltaba—,
+  aparatos, nodos y tramos de desagües) y STAP (secciones del floculador).
+- Se quitó "Pegar desde Excel" de los módulos de desagües.
+- IHS · Términos de referencia: tipo de edificación (Vivienda / Edificio de varios pisos). "Tubería vertical
+  (edificios)" solo aparece en el menú cuando se adopta Edificio (filtro en ihs/comun/estilos_ihs.js).
+- IHS · Desagües: barra de pasos 1–5, resumen compacto de advertencias con botón de detalle, colores
+  azul (insertado) / verde (calculado) en las tablas, CSV en nodos, tramos, cálculo hidráulico y cantidades,
+  y esquemas por tramo: sección transversal (D, Yn, Yc, 0,75·D, θn) y perfil del tramo con cotas.
 
 VERSIÓN 7.1 — App instalable (PWA), celular y PC
 - Archivos nuevos en la raíz: manifest.webmanifest (nombre, colores, íconos) y sw.js (service worker:
