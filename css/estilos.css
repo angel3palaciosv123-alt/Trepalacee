@@ -945,3 +945,13 @@ body{overscroll-behavior-y:none;}
 @media (min-width:861px){
   .dash-hero:has(.hero-foto)>div:not(.hero-foto){max-width:56%;}
 }
+
+/* =========================================================
+   TREPALACE · V7.2 · MOVIMIENTO AL DESPLAZAR Y ZOOM FIJO
+   Las tarjetas del Inicio se deslizan al entrar en pantalla
+   (revelar.js). La app no se amplía con dos dedos en el celular.
+   ========================================================= */
+html,body{touch-action:pan-x pan-y;}
+.rv-mostrar{opacity:0;translate:0 26px;transition:opacity .6s cubic-bezier(.2,.7,.2,1),translate .6s cubic-bezier(.2,.7,.2,1);}
+.rv-mostrar.rv-in{opacity:1;translate:0 0;}
+@media print{.rv-mostrar{opacity:1!important;translate:none!important;}}
