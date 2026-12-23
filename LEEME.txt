@@ -216,3 +216,8 @@ VERSIÓN 7.2 — Movimiento al desplazar y zoom fijo en celular
 - Zoom: en el celular la página ya no se amplía con dos dedos (meta viewport con user-scalable=no y
   bloqueo de los gestos de pellizco). En PC el zoom sigue con Ctrl + / Ctrl - del navegador.
 - Caché del service worker: trepalace-v7.2 (los usuarios reciben la versión nueva al abrir la app con internet).
+
+VERSIÓN 7.3 — Bloqueo del zoom desde la primera carga
+- El bloqueo de los gestos de dos dedos está en index.html (script al inicio, antes de los demás), así queda
+  activo desde que carga la página. revelar.js conserva solo el movimiento de las tarjetas.
+- Caché del service worker: trepalace-v7.3.

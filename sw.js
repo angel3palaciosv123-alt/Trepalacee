@@ -3,7 +3,7 @@
    Estrategia: red primero (siempre la versión nueva cuando hay internet) y, si no hay
    conexión, la copia guardada. Para forzar la actualización de todos los usuarios,
    sube la versión de CACHE. */
-const CACHE = 'trepalace-v7.2';
+const CACHE = 'trepalace-v7.3';
 const ARCHIVOS = [
   'index.html', 'manifest.webmanifest', 'css/estilos.css',
   'img/logo_emblema.png', 'img/logo_nombre.png', 'img/logo_trepalace.png',

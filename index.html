@@ -15,6 +15,12 @@
 <link rel="apple-touch-icon" href="img/icons/apple-touch-icon.png">
 
 <link rel="stylesheet" href="css/estilos.css">
+<script>
+/* Zoom con dos dedos fuera de la app: activo desde la primera carga (antes de cualquier script) */
+["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
+document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+</script>
+
 </head>
 
 <body class="modo-hub">
