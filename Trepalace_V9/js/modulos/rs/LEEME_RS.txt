@@ -1,0 +1,86 @@
+RS — DISEÑO DE RELLENO SANITARIO (versión V7)
+=============================================
+Todo el tipo RS vive en esta carpeta (js/modulos/rs/). Fuera de ella solo se agregaron, en index.html,
+las líneas <script> del bloque "5. RS". No se modificó ningún otro archivo (STAR, núcleo, estilos.css, LEEME).
+RS usa el estilo general de css/estilos.css (tarjetas, campos, botones, avisos, colores, menú) igual que STAR;
+estilos_rs.js solo agrega las clases nuevas rs-* que no existen allí. Para instalar RS basta copiar esta carpeta
+y el index.html.
+
+ARCHIVOS
+  comun/                     piezas compartidas por todos los módulos de RS ("común dentro de RS", no del núcleo)
+                             Desde la V8, ui_rs.js y estilos_rs.js también los usan RSU e IHS (por eso sus
+                             scripts van después de RS en index.html). No renombrar sus funciones rs*.
+  comun/estilos_rs.js        clases rs-* (tarjetas resumen, tablas con filtros, etiquetas), grupo de menú
+                             "Residuos sólidos", estado DISPONIBLE del tipo RS y descripción del inicio de RS
+                             (ajustes en tiempo de carga, sin tocar configuracion.js ni navegacion.js)
+  comun/motor_rs.js          cálculo en cadena y año a año: población → caracterización → PPC y generación →
+                             metas de aprovechamiento → producción a disponer → celdas → lixiviados → piscinas → gases
+  comun/ui_rs.js             tarjetas resumen, tablas con filtros y CSV, gráficos, campos sin flechas, eliminar filas
+  datos_preliminares/        tablas del RAS (A.3.1, F.1.1 a F.1.5, niveles de confianza) y valores de referencia
+  terminos_referencia/       parámetros del proyecto (campos vacíos al iniciar, como en STAR)
+  proyeccion_poblacional/    copia exacta del módulo de STAR (mismo motor y pantalla); usa los datos DANE de STAR
+  caracterizacion/ generacion/ aprovechamiento/ produccion/ celdas/ lixiviados/ piscinas/ gases/
+
+ESTRUCTURA DE LOS ARCHIVOS (igual que STAR)
+  Cada archivo tiene su encabezado (qué hace, hoja de referencia y qué requiere) y secciones numeradas:
+    módulos de cálculo   1. VALIDACIÓN · 2. TABLAS/ESQUEMAS · 3. VENTANA · 4. REVISIÓN, AVISOS Y RECALCULAR
+                         · 5. REGISTRO DEL MÓDULO (la numeración se ajusta según las secciones de cada archivo)
+    motor_rs.js          1. valores por defecto · 2. lectura de PRO · 3 a 11. un bloque por unidad · 12. diseño completo
+    ui_rs.js             1. formato y avisos · 2. tabla con filtros · 3. gráfico · 4. campos · 5. tablas editables · 6. recalcular
+  Los módulos solo dibujan: todo el cálculo está en motor_rs.js (rsTodo()).
+
+POBLACIÓN
+  Igual que STAR. Términos de referencia → Población de diseño muestra los métodos de la proyección
+  (aplica / no aplica según el RAS); con un clic se adopta uno (queda con borde verde). También se puede digitar
+  la población proyectada: en ese caso el método adoptado es "Manual" y se usa esa población en todo el período.
+  Los módulos indican "Origen: Método <nombre>" o "Origen: Manual".
+
+PRESENTACIÓN
+  Tarjetas de resultados por filas: 4 → 2+2, 5 → 2+3, 6 → 3+3. Unidades entre paréntesis en tarjetas y
+  encabezados de tablas: (ton/día), (ton/año), (kg/m³), (m³/día), (%).
+
+CAMPOS
+  Los campos numéricos de RS no tienen flechas y la rueda del mouse no cambia el valor. Se acepta coma o punto
+  decimal; en años y habitantes el punto se toma como separador de miles. Enter guarda y recalcula; si hay
+  datos con error sale la ventana de advertencia (igual que en STAR).
+
+TABLAS EDITABLES
+  Caracterización: agregar residuo, eliminar residuo (lista para marcar) y usar peso unitario y humedad
+  típicos (F.1.5). Los 19 residuos por defecto están en motor_rs.js (RESIDUOS_DEF_RS).
+  Metas de aprovechamiento: plazos por tercios del T.V.U. (1/3, 2/3 y 3/3).
+  Red de lixiviados y Red de gases: agregar tramo y eliminar tramo (lista para marcar).
+
+EJERCICIO DE ÁVILA
+  No está dentro de la página. Se entrega aparte como Proyecto_RS_Avila.json: se carga desde
+  Inicio → "Cargar proyecto (.json)".
+
+PENDIENTE (V8): planos PDF / DWG del relleno.
+
+NOTAS DE CÁLCULO (solo para el equipo de desarrollo; no se muestran en la página)
+  Diferencias del módulo RS respecto a la hoja de cálculo del relleno de Ávila (errores de fórmula corregidos):
+  Caracterización
+    - La hoja de referencia tomaba para «Latas» el porcentaje del vidrio; aquí cada residuo usa su propio porcentaje de composición.
+    - En la hoja de referencia «Suciedad, cenizas» y «RESPEL» multiplicaban por el porcentaje sin dividir entre 100 (y «Suciedad» apuntaba a la fila de comida húmeda); aquí todos usan peso de la muestra × % / 100.
+    - El peso unitario ponderado es Σ(% de composición × peso unitario) / Σ%. La hoja de referencia multiplicaba el peso unitario por la humedad (columna AS) en vez de por el % de composición (columna AU), y por eso daba 675 kg/m³.
+    - Los totales suman todos los residuos de la tabla (antes se quedaban por fuera RESPEL, hospitalarios, RCD, RAEE y ACU).
+    - El número mínimo y máximo de viviendas se calcula con el error aceptado: n·(1 ∓ e) (antes apuntaban a celdas vacías y daban 0).
+    - Habitantes muestreados = viviendas × habitantes por vivienda (la hoja multiplicaba personas asumidas × habitantes por vivienda).
+  Metas de aprovechamiento
+    - La generación de cada residuo es Gtotal × fracción de composición (la hoja la multiplicaba además por 100).
+    - El volumen de cada residuo es siempre masa ÷ peso unitario de ese residuo (la hoja a veces multiplicaba y en una columna usaba la humedad).
+    - Lo no aprovechado es generado − aprovechado del mismo año (la hoja tomaba el volumen con dos filas de desfase y tenía valores puestos en 0 a mano).
+  Celdas y trincheras
+    - Las celdas se dimensionan con las toneladas diarias NO aprovechables que llegan al relleno ÷ densidad de compactación (la hoja usaba la población del bloque de aprovechables × 0,0012).
+    - El área de terreno tiene en cuenta los niveles que se apilan dentro de la trinchera: área = volumen ÷ [(niveles − 1)·h útil intermedia + h útil final] (la hoja tenía el número de niveles pero no lo usaba).
+    - La cobertura final se coloca una sola vez sobre el área de terreno ocupada en el año, no sobre cada celda diaria.
+  Red de lixiviados
+    - El caudal de lixiviados se calcula con los residuos que se disponen en el relleno, no con todo lo generado.
+    - Los tramos se diseñan con el caudal máximo de todo el período.
+  Piscinas de lixiviados
+    - Fondo = medida media − z·h; espejo = medida media + z·h; corona = espejo + 2·z·bordo libre. En la hoja estas celdas daban valores del orden de 10¹⁶.
+  Red de gases
+    - El metano se calcula con las toneladas por año que se disponen en el relleno (la hoja usaba toneladas por día de todo lo generado y luego dividía entre 8 760 h).
+    - Con el método LandGEM se usa la constante k, que en la hoja estaba como dato pero no se usaba.
+    - Los tramos se diseñan con el caudal máximo de biogás del período (la hoja tomaba solo el del primer año).
+    - La separación entre pozos se usa para calcular los pozos por cobertura de área; se adopta el mayor entre pozos por caudal y por área.
+  PPC: se deja como dato manual del diseñador; la tabla F.1.1 solo genera advertencia si queda fuera de rango.

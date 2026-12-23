@@ -1,0 +1,62 @@
+RSU — CARACTERIZACIÓN Y PROYECCIÓN DE RESIDUOS SÓLIDOS (Trepalace V8)
+====================================================================
+
+Tipo de proyecto RSU, sufijo _RSU, carpeta js/modulos/rsu/. Va antes del relleno sanitario (RS) en la pantalla
+principal. Guarda su proyecto aparte (clave "trepalace_RSU" y su propio .json).
+Hoja de referencia: TABLA DINÁMICA CARACTERIZACIÓN 2022-2 ver. 3.0 (profesor Dau). La hoja CONCLUSIONES no se usa.
+
+DEPENDENCIAS
+  RSU usa el estilo general (css/estilos.css) y los componentes compartidos de js/modulos/rs/comun/
+  (ui_rs.js y estilos_rs.js): rsKpis, rsTabla/RS_TABLAS (tablas con filtros y CSV), rsGrafico, rsCampo,
+  rsCampoPct, rsInp, rsChk, rsAgregarFila, rsEliminarFilas, rsRecalcular, rsAcciones, rsFalta.
+  Por eso en index.html el bloque de RSU va después del de RS. La proyección usa window.DANE_DATA_STAR.
+
+ARCHIVOS
+  comun/estilos_rsu.js        reglas visuales de la proyección (las de STAR con el id de RSU) y de la ficha
+  comun/motor_rsu.js          TODO el cálculo: serie de población, caracterización, PPC y proyección (rsuTodo())
+  comun/ui_rsu.js             avisos que apuntan a ventanas de RSU y selector del año de la memoria
+  datos_preliminares/         DP_RSU: tablas A.3.1, F.1.1, F.1.2, F.1.3, F.1.4, F.1.5 y niveles de confianza
+  terminos_referencia/        rangos.js (TR_RSU), tarjetas.js, terminos_referencia.js
+  proyeccion_poblacional/     copia exacta del módulo de STAR (ids rsu-, estado en PRO.proyRSU)
+  ficha/ficha.js              ficha de caracterización (encuesta, informativa)
+  caracterizacion/            tamaño de muestra, viviendas, pesos por residuo, humedad y clasificación
+  proyeccion_residuos/        PPC de la muestra y proyección total, por clase y por tipo de residuo
+  Cada archivo tiene encabezado y secciones numeradas como STAR.
+
+MÓDULOS (orden del menú)
+  Mi proyecto:       1 Datos preliminares · 2 Términos de referencia · 3 Proyección poblacional
+  Residuos sólidos:  4 Ficha de caracterización · 5 Caracterización · 6 PPC y proyección de residuos
+
+POBLACIÓN
+  Igual que STAR y RS: en Términos de referencia se adopta el método de la proyección con un clic (borde verde)
+  o se digita la población (método "Manual", constante en todo el período).
+
+CÁLCULOS
+  Muestra:       n = N·Zα²·p·q / [e²·(N − 1) + Zα²·p·q] (hacia abajo); n mín = ⌊n − n·e⌋; n máx = ⌈n + n·e⌉
+                 viviendas = ⌈personas / hab por vivienda⌉ (mín y máx igual que n)
+                 densidad de la muestra = peso / volumen
+  Composición:   humedad (kg) = peso bruto × humedad % / 100; peso neto = bruto − humedad;
+                 representatividad = peso bruto / Σ pesos; humedad ponderada w = Σ humedad / Σ bruto
+  PPC:           PPC = peso de la muestra / (habitantes de la muestra × días de generación)
+  Proyección:    G = P × PPC (kg/día); anual = G × 365; acumulada = Σ anual
+                 por residuo: G_i = G × representatividad medida_i
+                 aporte de agua: G × w / 1 000 (m³/día); por residuo G_i × humedad_i / 1 000
+
+NOTAS PARA EL EQUIPO (correcciones respecto a la hoja de referencia)
+  1. La proyección por residuo de la hoja usa el % de la tabla RAS (columna AL de TABLAS RAS) en lugar del %
+     medido en la caracterización. Aquí se usa la representatividad medida en la muestra.
+  2. El aporte de agua del primer año divide entre 1 000 (m³) y los años siguientes no (quedan en kg).
+     Aquí todos los años están en m³.
+  3. n máx y viviendas máx se calculaban con ROUNDDOWN; un máximo se redondea hacia arriba (⌈ ⌉).
+  4. Las filas vacías de la tabla de residuos daban #DIV/0!; aquí un residuo sin peso no genera errores.
+  5. La PPC de la hoja se redondea hacia arriba a 2 decimales (0,80); aquí se usa el valor exacto (0,7989)
+     y se compara con la tabla F.1.1.
+  6. La hoja proyecta desde 2022 con censos hasta 2024. La proyección de la plataforma exige que el año
+     inicial sea posterior al último censo, por eso el ejemplo inicia en 2025 y termina en 2046.
+  7. "Plásticos mecatos" se llama "Plásticos de mecato"; "Plásticos de mecato" se agregó a la tabla F.1.5 de
+     datos del diseñador (65 kg/m³, 2 % de humedad), igual que en la hoja.
+
+EJEMPLO
+  Proyecto_RSU_PlayaSalguero.json (Cargar proyecto): muestra de 151 kg, 2 m³, 63 habitantes, 3 días; censos
+  2020–2024 de la hoja y método geométrico. Resultados de la caracterización iguales a la hoja: humedad total
+  37,11 kg, peso neto 113,89 kg, aprovechable 142 kg, orgánico 53 kg, peligroso 4 kg, densidad 75,5 kg/m³.

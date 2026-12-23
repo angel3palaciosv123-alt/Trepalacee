@@ -1,0 +1,157 @@
+IHS — REDES E INSTALACIONES HIDROSANITARIAS · AGUA POTABLE (AGUA FRÍA) (Trepalace V8)
+================================================================================
+
+Tipo IHS, sufijo _IHS, carpeta js/modulos/ihs/. En V8 están en uso los módulos de agua potable (agua fría) de la
+edificación; el resto sigue "PRÓXIMAMENTE" en proximos/proximos_IHS.js (tubería vertical, agua caliente,
+desagües, aguas lluvias, acueducto y alcantarillados).
+Hojas de referencia: HC_IHS_ANGEL_TRESPALACIOS.xlsm y hoja de cálculo del profesor (Linoto).
+Texto de referencia: Rodríguez Díaz, H. A., "Diseños hidráulicos, sanitarios y de gas en edificaciones".
+
+DEPENDENCIAS
+  Usa el estilo general (css/estilos.css) y los componentes compartidos de js/modulos/rs/comun/ (ui_rs.js y
+  estilos_rs.js). Por eso en index.html el bloque de cálculo de IHS va después de RS.
+
+ARCHIVOS
+  comun/estilos_ihs.js        ajustes de la tabla ancha de tramos y de la ruta crítica
+  comun/motor_ihs.js          TODO el cálculo (ihsTodo()): topología de la red, caudales, diámetros, pérdidas,
+                              energía mínima y ruta crítica, consumo y almacenamiento
+  comun/ui_ihs.js             ventana de VALIDACIÓN DEL MÉTODO y avisos
+  datos_preliminares/         DP_IHS: aparatos, diámetros, simultaneidad, Hunter, K, Le, medidor y dotación
+  terminos_referencia/        rangos.js (TR_IHS), tarjetas.js, terminos_referencia.js
+  consumo/ tramos/ caudales/ perdidas/ energia/   un módulo por carpeta
+  proximos/proximos_IHS.js    marcadores "PRÓXIMAMENTE"
+
+MÓDULOS (orden del menú)
+  Mi proyecto:              1 Datos preliminares · 2 Términos de referencia
+  Agua potable (agua fría): 3 Consumo y caudal máximo posible · 4 Trazado y tramos ·
+                            5 Caudal máximo probable y diámetros · 6 Pérdidas de energía ·
+                            7 Energía mínima y ruta crítica · 8 Tubería vertical (próximamente)
+
+VALIDACIÓN DEL MÉTODO
+  Términos de referencia → "Métodos de cálculo": se adopta con un clic (borde verde)
+    - caudal máximo probable: Factor de simultaneidad (con la clase de instalación) o Hunter modificado (con el
+      tipo de sistema: aparatos comunes o con fluxómetro);
+    - pérdidas locales: Coeficiente K de accesorios o Longitud equivalente (Le).
+  Si falta alguno, al abrir Caudales, Pérdidas o Energía sale la ventana "Validación del método de cálculo" con
+  las mismas opciones; se cierra sola cuando todo queda adoptado.
+
+FUENTE DE ABASTECIMIENTO (Términos de referencia, se elige con un clic)
+  - Acometida de acueducto (medidor): pérdida en el medidor (velocidad o volumen) y comparación con la presión
+    disponible en la red.
+  - Tanque elevado (por gravedad), p. ej. llenado por carrotanque: no hay medidor; se suma la pérdida a la salida
+    del tanque (K = 0,5) y P_s (con Z_s = 0) es el nivel mínimo del agua que necesita el tanque sobre el nivel de
+    referencia; se compara con el nivel mínimo del agua del tanque que ingresa el diseñador.
+  - Tanque con equipo de bombeo: P_s es la presión mínima a la descarga; altura dinámica H = P_s + altura de
+    succión y potencia P = γ·Q·H/η (kW y HP), con Q del tramo de salida del equipo.
+  En los tres casos la tabla de tramos termina en el nudo de la fuente (nombre en Términos de referencia).
+
+TABLA DE TRAMOS
+  La tabla es de solo lectura. Cada fila tiene un lápiz que abre la ventana "Editar tramo" con todas sus
+  variables (puntos, aparato, número de aparatos, cota, longitud y accesorios); "+ Agregar tramo" abre la misma
+  ventana vacía y "Eliminar tramo" muestra la lista para marcar. Los datos se validan al guardar.
+  Tramo de aparato: se elige el aparato; punto inicial = nombre de la salida, punto final = nudo al que llega,
+  N.° de aparatos y cota del piso (para Z_k = cota + altura de la salida).
+  Tramo de red: sin aparato; su punto inicial es el nudo al que llegan otros tramos.
+  La red termina en el nudo de la fuente (Términos de referencia, p. ej. MEDIDOR o TANQUE). Se valida que no haya nudos
+  sueltos, ciclos ni dos salidas desde un mismo nudo. Los accesorios (codo, tees, válvulas, reducciones) se
+  cuentan una sola vez por tramo y sirven para los dos métodos de pérdidas locales.
+
+CÁLCULOS
+  Simultaneidad:  Q = F.S. × ΣQ recomendado; F.S. = 1/√(n−1) (residencial), 1/log₁₀ n (aparatos comunes),
+                  1/√(n−1) − 0,07 (fluxómetro); F.S. = 1 con un aparato y nunca mayor que 1.
+  Hunter mod.:    3 < UC < 240: Q = 0,1163·UC^0,6875 (comunes) · Q = 0,7243·UC^0,384 (fluxómetro)
+                  260 < UC < 1 000: Q = 0,074·UC^0,7504 · Q = 0,3356·UC^0,5281 (hasta 250 UC se usa el 1.er rango)
+                  Un tramo de un solo aparato toma el Q recomendado del aparato.
+  Diámetro:       D = √(4Q/πV); se adopta el menor diámetro comercial con diámetro INTERIOR ≥ D, que no sea menor
+                  que el diámetro mínimo del aparato ni que el de los tramos que llegan. V real = Q/A.
+  Fricción:       h_f = 0,1066·V^1,79·ν^0,21·L / (D^1,21·g)  (Rodríguez Díaz); ν = 4,34565×10⁻⁵/(T + 23,3)
+  Locales:        K: h_m = ΣK·V²/2g · Le: h_m = f·ΣLe/D·V²/2g con f = 0,2131·Re^−0,2104
+  Fuente:         medidor de velocidad: 1,264·V^1,8357/D^0,1394 · volumen: 2,0655·Q^1,9959/D^3,7374 ·
+                  salida del tanque elevado: 0,5·V²/2g · equipo de bombeo: sin pérdida localizada
+  Energía mínima: P_s = (Z_k − Z_s) + P_k + Σh_f + Σh_m + h_fuente por la ruta de cada aparato; el más
+                  desfavorable es el de mayor P_s (o el elegido en Términos de referencia).
+  Consumo:        dotación de diseño = dotación neta máxima (por nivel de complejidad) × coeficiente;
+                  consumo = dotación × habitantes / 1 000; almacenamiento = consumo × días, repartido entre
+                  tanque subterráneo, elevado y medio; Q máx. posible = Σ n × Q mínimo.
+
+NOTAS PARA EL EQUIPO (correcciones respecto a las hojas de referencia)
+  1. Hunter con fluxómetro: la hoja usa 0,2243·UC^0,384; el texto de referencia da 0,7243·UC^0,384. Se usa 0,7243.
+     También se agregó el segundo rango de UC (260 a 1 000) del texto.
+  2. Reynolds: en la hoja de fricción, desde el segundo tramo se calculaba con el diámetro en pulgadas en vez
+     de la velocidad (G·H/ν). Aquí Re = V·D/ν en todos los tramos.
+  3. Coeficiente f de longitud equivalente: la hoja multiplica Re por 1 000 (0,2131·(Re·1000)^−0,2104), lo que
+     da f ≈ 0,0055 en vez de ≈ 0,025. Aquí f = 0,2131·Re^−0,2104.
+  4. Selección del diámetro: la hoja compara el diámetro mínimo con el NOMINAL (con "−0,1" en simultaneidad y
+     sin él en Hunter) y omite 1 1/4" porque esa fila no tiene nominal en la tabla. Aquí se compara con el
+     diámetro INTERIOR, se incluye 1 1/4" y se respeta la velocidad máxima de diseño.
+  5. Factor de simultaneidad de aparatos comunes (1/log n) podía dar más de 1; ahora se limita a 1.
+  6. Un tramo de un solo aparato en Hunter usaba la ecuación fuera de su rango (UC < 3); ahora toma el Q del
+     aparato, igual que en simultaneidad.
+  7. Condiciones de los aparatos: las columnas de verificación tenían #REF! y comparaciones corridas (se quitaron);
+     "Tanque evelado" → "Tanque elevado" (UC = 1); el calentador eléctrico no tenía altura (se tomó 1,5 m, como
+     el calentador privado).
+  8. Las pérdidas K y Le se calculaban con conteos de accesorios distintos para los mismos tramos; aquí cada
+     tramo tiene un solo conteo de accesorios.
+  9. Las reducciones toman K = 0,3 (tabla 3.4A del texto); la hoja tenía 0,2 para la de 1" a 3/4".
+ 10. La longitud equivalente de 1 1/4" y 2 1/2" se interpola entre los diámetros vecinos de la tabla 3B.
+
+EJEMPLO
+  Proyecto_IHS_Vivienda.json (Cargar proyecto): la red de 31 tramos de la hoja (vivienda de un piso), Hunter
+  modificado (aparatos comunes) y coeficiente K. La hoja solo trae longitudes y accesorios de la ruta crítica
+  (ducha más desfavorable), así que los demás tramos van con longitud 0 y el aparato más desfavorable está
+  fijado en el tramo 1 (Ducha). Para el tramo de llegada al medidor (1", V = 1,87 m/s) la pérdida en el medidor
+  da 6,50 m.c.a., igual que el ejemplo resuelto del texto de referencia.
+
+================================================================================
+AGUA RESIDUAL — RED DE DESAGÜES (Trepalace V9)
+================================================================================
+Réplica de la hoja "Diseño del sistema de la red de desagüe" de Santa Rosalía (1.ª etapa).
+Carpeta js/modulos/ihs/residual/ (grupo del menú "Agua residual (desagües)", se agrega en comun_residual.js).
+
+ARCHIVOS
+  tablas_residual.js     DP_IHSR: UD por aparato, lista PAVCO, Manning, viscosidad y tipos de nodo
+  motor_residual.js      ihsRTodo(): topología, acumulación de UD, cotas, Q, diámetros, tubo lleno, Yc, Yn
+  comun_residual.js      grupo del menú, estilos, tarjeta de Términos de referencia, pegar desde Excel
+  unidades_descarga.js   5.1 Unidades de descarga de la vivienda tipo (lápiz)
+  nodos.js               5.2 Nodos y topografía (lápiz, pegar desde Excel, buscar)
+  tramos_red.js          5.3 Tramos de la red (lápiz, pegar desde Excel, filtro por ramal)
+  hidraulica.js          5.4 Cálculo hidráulico (tabla por tramo, memoria del tramo, CSV)
+  red_planos.js          5.5 Planta interactiva, perfil, cantidades y planos PDF/DWG (RED-01 planta, RED-02 perfil, RED-03 3D)
+
+CÁLCULO (por tramo, de aguas arriba hacia aguas abajo)
+  UD: trampa de grasas → UD de la vivienda tipo; demás nodos → Σ UD de los tramos que llegan (o UD manual).
+  Batea inicial: trampa → terreno − profundidad de salida (0,20 m en la hoja); demás nodos → menor batea de
+    llegada (o cota ingresada). Batea final: cota ingresada o terreno − profundidad final.
+  Q (L/s) = 0,1163·UD^0,6875 (redondeo hacia arriba a 4 decimales) · D mín = √(4Q/(π·V)) (V = 2 m/s en la hoja)
+  ø nominal: 2", 3", 4", 6" u 8" (o el adoptado) · ø interior PAVCO · V lleno = (1/n)(D/4)^(2/3)·S^(1/2)
+  θc: Q = √(g·A³/T) · θn: Q = (1/n)·A·R^(2/3)·S^(1/2) · A = (D²/8)(θ − sen θ) · y = (D/2)(1 − cos θ/2)
+  Verificación Yn ≤ 0,75·D. Cantidades: tubos = ⌈L / longitud del tubo⌉ por diámetro; accesorios por tipo de nodo.
+
+VERIFICACIÓN CONTRA LA HOJA (Proyecto_IHS_Santa_Rosalia_desagues.json, 511 tramos, 510 nodos)
+  Q, ø interior, V a tubo lleno, Yc y Yn coinciden en los 511 tramos (diferencia < 1 %), salvo el tramo 511
+  (M22 – EF1): la hoja baja de 8" a 6" y la página conserva 8" por continuidad.
+
+NOTAS PARA EL EQUIPO (correcciones respecto a la hoja)
+  1. Los ángulos de flujo crítico y uniforme se iteraban a mano (hoja ITERACIONES, por UD y no por diámetro);
+     aquí se resuelven por bisección para cada tramo.
+  2. Las UD se escribían a mano en 153 filas; aquí se acumulan solas. En 3 filas la hoja tenía valores distintos
+     a la acumulación (I84–I85: 22 vs 33; M14–I165: 121 vs 187; I24–I225: 77 vs 209); en el .json se dejaron como
+     UD manual para reproducir la hoja, y la página las marca con la etiqueta "man".
+  3. La velocidad a tubo lleno usaba n = 0,012 fijo; aquí usa el n del material elegido.
+  4. La lista de Manning solo traía canales; se agregaron PVC sanitaria (0,009) y PVC conservador (0,010).
+     El .json usa 0,012 (canal de concreto / liso), como la hoja.
+  5. El número de tubos usaba INT(L/6) (redondeo hacia abajo); aquí se redondea hacia arriba.
+  6. El diámetro automático no baja respecto al de los tramos que llegan (continuidad).
+  7. La hoja rotulaba "Latitud/Longitud", pero son coordenadas planas (Este, Norte).
+  8. Datos de la hoja que la página señala como advertencia: los nodos I24, C135 y C199 tienen dos tramos de
+     salida (identificador repetido); 54 tramos tienen una longitud que no coincide con sus coordenadas
+     (p. ej. C115–I53: 5,44 m frente a 187 m), y M13 y EF1 no tienen coordenadas. Por el I24 repetido, la red
+     muestra dos entregas finales (EF1 e I224).
+  9. Q = 0,1163·UD^0,6875 es Hunter modificado para aparatos comunes (válido entre 3 y 240 UD); la hoja lo
+     aplica a toda la red (hasta 2 607 UD). Se conserva para replicar la hoja.
+
+  NOTAS V9.1
+  - PRO.ihsTipoEdif: "" | "Vivienda" | "Edificio de varios pisos". Los módulos con soloEdificio:true se ocultan
+    salvo en Edificio (envoltura de modulosOrdenados en comun/estilos_ihs.js; no se tocó el núcleo).
+  - Exportación CSV de desagües: ihsRCSVTabla(nombre, columnas, filas) en residual/comun_residual.js (BOM y ";").
+  - Pegar desde Excel retirado. Eliminación con rsEliminarFilas(lista,título,sub,etiqueta,después).

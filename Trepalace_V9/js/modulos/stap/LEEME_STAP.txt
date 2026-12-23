@@ -1,0 +1,68 @@
+STAP — SISTEMAS DE TRATAMIENTO DE AGUA POTABLE (PTAP) (Trepalace V9)
+=====================================================================
+
+Tipo STAP, sufijo _STAP, carpeta js/modulos/stap/. Material de referencia: clases No. 1 a 9 del
+Ing. Lino de Jesús Torregroza Monsalve (Universidad del Magdalena, 2024) y guía de sedimentación.
+
+MÓDULOS (orden del menú)
+  Mi proyecto:        1 Datos preliminares · 2 Términos de referencia · 3 Proyección poblacional · 4 Caudal de diseño
+  Diseño hidráulico:  5 Rejilla · 6 Aducción · 7 Desarenador · 8 Canaleta Parshall (mezcla rápida)
+  Tratamiento:        10 Floculador (flujo horizontal o vertical) · 11 Sedimentador de alta tasa
+                      12 Filtración · 13 Desinfección · 14 Almacenamiento (PRÓXIMAMENTE)
+
+ARCHIVOS
+  comun/estilos_stap.js          estilos de la proyección, estado DISPONIBLE del tipo y registro de los planos
+                                 PDF/DWG de las unidades en EXPORTAR_STAR (claves rejilla_STAP, ..., sedimentador_STAP)
+  datos_preliminares/            tablas.js (copia de STAR) + tablas_ptap.js (consumo, floculadores, α, sedimentador)
+  terminos_referencia/           copia de STAR; tarjeta de caudal propia de agua potable (Clase No. 1)
+  proyeccion_poblacional/        COPIA IDÉNTICA del módulo de STAR (mismo motor y pantalla; usa dane_datos.js de STAR;
+                                 ids de pantalla con prefijo stap- para no chocar con STAR)
+  caudal/                        Clase No. 1
+  rejilla/ aduccion/ desarenador/ parshall/   copias de STAR con sufijo _STAP (mismas clases No. 2 a 5)
+  floculador/                    tr_floculador.js, floculador.js, floculador_svg.js, floculador_plano.js
+  sedimentador/                  tr_sedimentador.js, sedimentador.js, sedimentador_svg.js, sedimentador_plano.js
+  proximos/proximos_STAP.js      filtración, desinfección y almacenamiento
+
+CAUDAL DE DISEÑO (Clase No. 1)
+  Nivel de complejidad → DN máx (110/135/145/155 L/hab·d) → DN = DN máx × coef. de afectación →
+  DB = DN / (1 − %P) (pérdidas ≤ 25 %) → Qmd = DB·Pf/86 400 → QMD = Qmd·K1 (1,2–1,4) → QMH = QMD·K2 (1,2–1,8)
+  QD = QMD si hay almacenamiento en las viviendas; si no, QD = QMH. Deja PRO.Q = {QD (L/s), QDm3}.
+
+FLOCULADOR (Clases No. 6 y 7)
+  Secciones (zonas) en una tabla de solo lectura con lápiz: V (m/s), T (min) y, en flujo vertical, G (s⁻¹).
+  Horizontal: L = V·T·60 · A = Q/V · J = alto del tabique − bl · b = A/J · E = 1,5b · Vg = Q/(E·J) ≤ 0,15 ·
+    B = largo del tabique + E · M = L/B (entero) · N = M − 1 · P = N·e + M·b · h1 = k·N·V²/2g ·
+    Rh = b·J/(b + 2J) · h2 = (n·V/Rh^(2/3))²·L · H = h1 + h2 · S = H/P · G = √(g·H/(ν·T)) · N Camp = Σ G·T
+  Vertical: H = G²·ν·T/g · M = V·T/J (entero) · N = M − 1 · hf = H/N · h2 = h1 − hf · α(h2/h1) ·
+    q = 1,84·α·h1^(3/2) · B = Q/q (se adopta el de la zona 1) · E = Q/(B·V) · A = Q/√(Cd²·2g·hf) (Cd = 0,71) ·
+    a = A/B · Vp = Q/A · Gp = √(f·Vp³/(8·Rh·ν)) · L = M·E + N·e · S = H/L
+
+SEDIMENTADOR DE ALTA TASA (Clase No. 8)
+  Q día = Q·86,4 · Q unidad = Q/N · A = Q/Cs · L = A/B · V = A·H · t = V/Q · placas (θ, Lp, e, espesor) ·
+  A flujo = A·sen θ·e/(e + espesor) · v = Q/A flujo (0,05 – 0,13 m/min) · Re = 2e·Vo/ν (< 500, recomendado < 250) ·
+  Np = (L − Lp·cos θ)/x + 1 · agua bajo las placas = H − agua sobre placas − Lp·sen θ (≥ 0,50 m) ·
+  Vsc = Vo/(sen θ + (Lp/e)·cos θ) (verificación complementaria).
+
+ESQUEMAS DEL MÓDULO (mismo estilo de ilustración que STAR, con el cuadro "Medidas del dibujo")
+  Floculador horizontal: planta general · detalle de los giros · corte longitudinal con el fondo en pendiente · corte transversal.
+  Floculador vertical:   corte longitudinal · detalle de los pasos (h1, hf, h2, a, V, Vp) · planta · corte transversal.
+  Sedimentador:          corte longitudinal (pantalla, placas, canaletas, tolva y purga) · detalle de las placas ·
+                         corte transversal con la tolva · planta.
+  Usan los auxiliares de dibujo dsd*_STAP de desarenador_svg.js.
+
+PLANOS (EXPORTAR PDF / DWG)
+  Rejilla, aducción, desarenador y Parshall: los mismos de STAR. Floculador: FLO-01 planta · FLO-02 corte A-A
+  (fondo con la pendiente de la pérdida) · FLO-03 corte B-B · FLO-04 3D. Sedimentador: SED-01 planta ·
+  SED-02 corte A-A con placas · SED-03 corte B-B con tolva · SED-04 3D.
+
+NOTAS PARA EL EQUIPO (diferencias con las diapositivas)
+  1. Gasto unitario del floculador vertical: la diapositiva escribe q = 1,84·α·h1; la ecuación de vertedero de
+     Francis es q = 1,84·α·h1^(3/2). Se usa el exponente 3/2.
+  2. Tabla de α: se corrigieron tres valores que rompen la tendencia decreciente (0,966 → 0,996 en h2/h1 = 0,15;
+     0,952 → 0,956 en 0,31; 0,911 → 0,941 en 0,36).
+  3. Largo de la sección del floculador horizontal: la diapositiva escribe P = N·e + M·B (B = ancho útil); el largo
+     en el sentido del flujo general es P = N·e + M·b (b = espacio entre tabiques). Se usa b.
+  4. Radio hidráulico del canal del floculador horizontal: la diapositiva escribe "Rh = (b + 2J)"; se usa
+     Rh = b·J/(b + 2J) (área / perímetro mojado).
+  5. Radio hidráulico del paso inferior del floculador vertical (no lo da la clase): Rh = a·B / (2(a + B)).
+  6. En el sedimentador, el área libre de flujo descuenta el espesor de las placas: A·sen θ·e/(e + espesor).
